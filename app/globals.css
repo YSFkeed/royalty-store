@@ -572,3 +572,81 @@ button {
     display: none;
   }
 }
+
+.nav-actions button {
+  background: none;
+  border: none;
+  color: var(--espresso);
+  display: flex;
+  align-items: center;
+}
+
+.currency-button {
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.cart-count {
+  font-size: 10px;
+  margin-left: 5px;
+}
+
+.mobile-menu {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--espresso);
+}
+
+.add-button {
+  background: transparent;
+  border: 1px solid var(--espresso);
+  padding: 12px 18px;
+  width: 100%;
+  margin-top: 15px;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  transition: .3s;
+}
+
+.add-button:hover {
+  background: var(--espresso);
+  color: white;
+}
+
+.mobile-nav {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .mobile-menu {
+    display: flex;
+  }
+
+  .mobile-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding: 25px 7%;
+    background: var(--ivory);
+    border-bottom: 1px solid #e8e2d8;
+    position: relative;
+    z-index: 9;
+  }
+
+  .mobile-nav a {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .newsletter form {
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .newsletter button {
+    padding: 16px;
+  }
+}
