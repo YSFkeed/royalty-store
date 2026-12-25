@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Search,
   ShoppingBag,
@@ -56,18 +56,67 @@ export default function Home() {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
 
+  const [panel, setPanel] = useState<"search" | "wishlist" | null>(null);
+  const [query, setQuery] = useState("");
+  const [wishlist, setWishlist] = useState<number[]>([]);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("royalty-wishlist") ?? "[]");
+      if (Array.isArray(saved)) setWishlist(saved);
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    const close = (e: KeyboardEvent) => e.key === "Escape" && setPanel(null);
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, []);
+
+  function toggleWish(id: number) {
+    const next = wishlist.includes(id)
+      ? wishlist.filter((x) => x !== id)
+      : [...wishlist, id];
+    setWishlist(next);
+    try {
+      localStorage.setItem("royalty-wishlist", JSON.stringify(next));
+    } catch {}
+  }
+
+  const term = query.trim().toLowerCase();
+  const results =
+    panel === "wishlist"
+      ? products.filter((p) => wishlist.includes(p.id))
+      : products.filter((p) =>
+          `${p.name} ${p.category}`.toLowerCase().includes(term)
+        );
+
   const formatPrice = (naira: number, dollar: number) => {
     return currency === "NGN"
       ? `₦${naira.toLocaleString("en-NG")}`
       : `$${dollar.toLocaleString("en-US")}`;
   };
 
-  function subscribe(e: React.FormEvent<HTMLFormElement>) {
+  async function subscribe(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    setSending(true);
+    setError("");
 
-    if (email.includes("@")) {
+    try {
+      const res = await fetch("/api/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      if (!res.ok) throw new Error();
       setSubscribed(true);
       setEmail("");
+    } catch {
+      setError("We couldn’t save your email. Please try again later.");
+    } finally {
+      setSending(false);
     }
   }
 
@@ -108,12 +157,23 @@ export default function Home() {
             {currency === "NGN" ? "NGN ₦" : "USD $"}
           </button>
 
-          <button aria-label="Search">
+          <button
+            aria-label="Search"
+            aria-expanded={panel === "search"}
+            onClick={() => setPanel(panel === "search" ? null : "search")}
+          >
             <Search size={18} />
           </button>
 
-          <button aria-label="Wishlist">
+          <button
+            aria-label="Wishlist"
+            aria-expanded={panel === "wishlist"}
+            onClick={() => setPanel(panel === "wishlist" ? null : "wishlist")}
+          >
             <Heart size={18} />
+            {wishlist.length > 0 && (
+              <span className="cart-count">{wishlist.length}</span>
+            )}
           </button>
 
           <a href="#new-arrivals" aria-label="Shopping bag">
@@ -122,6 +182,52 @@ export default function Home() {
           </a>
         </div>
       </header>
+
+      {panel && (
+        <section className="panel">
+          <div className="panel-head">
+            {panel === "search" ? (
+              <input
+                type="search"
+                autoFocus
+                aria-label="Search products"
+                placeholder="Search products"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            ) : (
+              <h2>Your Wishlist</h2>
+            )}
+            <button aria-label="Close" onClick={() => setPanel(null)}>
+              <X size={18} />
+            </button>
+          </div>
+
+          {results.length === 0 && (
+            <p>
+              {panel === "search"
+                ? "No pieces match your search."
+                : "Tap the heart on a piece to save it here."}
+            </p>
+          )}
+
+          {results.map((product) => (
+            <div className="panel-item" key={product.id}>
+              <img src={product.image} alt="" />
+              <div>
+                <h3>{product.name}</h3>
+                <p>{formatPrice(product.naira, product.dollar)}</p>
+              </div>
+              <button onClick={() => setCartCount((count) => count + 1)}>
+                Add to bag
+              </button>
+              {panel === "wishlist" && (
+                <button onClick={() => toggleWish(product.id)}>Remove</button>
+              )}
+            </div>
+          ))}
+        </section>
+      )}
 
       {menuOpen && (
         <nav className="mobile-nav">
@@ -226,6 +332,17 @@ export default function Home() {
             <article className="product-card" key={product.id}>
               <div className="product-image">
                 <img src={product.image} alt={product.name} />
+                <button
+                  className="wish-button"
+                  aria-label={`Save ${product.name} to wishlist`}
+                  aria-pressed={wishlist.includes(product.id)}
+                  onClick={() => toggleWish(product.id)}
+                >
+                  <Heart
+                    size={17}
+                    fill={wishlist.includes(product.id) ? "currentColor" : "none"}
+                  />
+                </button>
               </div>
 
               <div className="product-info">
@@ -299,9 +416,12 @@ export default function Home() {
               required
             />
 
-            <button type="submit">Subscribe</button>
+            <button type="submit" disabled={sending}>
+              {sending ? "Saving…" : "Subscribe"}
+            </button>
           </form>
         )}
+        {error && <p role="alert">{error}</p>}
       </section>
 
       <footer className="footer">
