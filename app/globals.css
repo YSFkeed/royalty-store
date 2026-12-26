@@ -566,11 +566,6 @@ button {
   .nav-actions {
     gap: 8px;
   }
-
-  .nav-actions button[aria-label="Search"],
-  .nav-actions button[aria-label="Wishlist"] {
-    display: none;
-  }
 }
 
 .nav-actions button {
@@ -650,3 +645,14 @@ button {
     padding: 16px;
   }
 }
+
+.panel { padding: 22px 7%; border-bottom: 1px solid #e8e2d8; max-height: 60vh; overflow-y: auto; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+.panel-head input { flex: 1; min-width: 0; padding: 12px; font: inherit; font-size: 16px; border: 1px solid var(--sand); background: var(--white); }
+.panel-head h2, .panel-item h3 { font-family: 'Playfair Display', serif; font-weight: 400; }
+.panel button { background: none; border: none; color: inherit; }
+.panel-item { display: flex; align-items: center; gap: 14px; padding: 10px 0; font-size: 12px; }
+.panel-item img { width: 56px; height: 70px; object-fit: cover; }
+.panel-item div { flex: 1; }
+.product-image { position: relative; }
+.wish-button { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border: none; border-radius: 50%; background: var(--ivory); color: var(--espresso); display: grid; place-items: center; }
